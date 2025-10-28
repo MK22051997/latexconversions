@@ -1,2 +1,0 @@
-include("textext.jl")
-texify_svg("C://Users//Manuel//Sciebo//work//presentations//tumor_modelling//volumetric_growth.svg", "C://Users//Manuel//Sciebo//work//presentations//tumor_modelling//volumetric_growth.svg"; preamblefile="C://Users//Manuel//Sciebo//work//presentations//preamble.tex")

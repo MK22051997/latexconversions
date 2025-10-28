@@ -2,7 +2,8 @@ using EzXML
 
 function latex_to_svg_string(snippet::AbstractString, preamble::AbstractString;
                              engine::AbstractString = "pdflatex",
-                             scale::Real = 0.7)
+                             scale::Real = 0.3)
+    println(scale)
 
     mktempdir() do td
         tex = joinpath(td, "snippet.tex")
@@ -64,42 +65,28 @@ function find_text_xy_tex_block(svg::AbstractString)
     return out
 end
 
+function convert_text_to_latex_svg(svg_file::AbstractString, preamble::AbstractString; engine::AbstractString="pdflatex", scale::AbstractFloat=0.3)
+    svg = read(svg_file, String)
+    texts_latex = find_text_xy_tex_block(svg)
 
-preamble    = raw"C:/Users/Manuel/Sciebo/work/presentations/preamble.tex"
-engine      = "pdflatex"
-scale       = 0.3
+    for (x,y,snippet,text_block) in texts_latex
+        str = latex_to_svg_string(snippet, preamble; engine=engine, scale=scale)
 
-svg = read("C:/Users/Manuel/Sciebo/work/presentations/tumor_modelling/volumetric_growth.svg", String)
-texts_latex = find_text_xy_tex_block(svg)
+        m = match(r"<g[\s\S]*<\/g>", str)
+        g_block = m === nothing ? error("No <g> found") : m.match
 
-for (x,y,snippet,text_block) in text_with_coordinates
-    str = latex_to_svg_string(snippet, preamble; engine=engine, scale=scale)
+        re = r"(?i)\btransform\s*=\s*(['\"])matrix\([^)]*\)\1"
 
-    # open("C:/Users/Manuel/Sciebo/work/presentations/tumor_modelling/str.svg", "w") do io
-    #     write(io, str)
-    # end
-
-    m = match(r"<g[\s\S]*<\/g>", str)
-    g_block = m === nothing ? error("No <g> found") : m.match
-
-    re = r"(?i)\btransform\s*=\s*(['\"])matrix\([^)]*\)\1"
-
-    m = match(re, g_block)            # first occurrence
-    full_attr = m === nothing ? nothing : m.match
-    full_attr_cut = replace(full_attr, "transform='"=>"")
+        m = match(re, g_block)            # first occurrence
+        full_attr = m === nothing ? nothing : m.match
+        full_attr_cut = replace(full_attr, "transform='"=>"")
 
 
-    g_block = replace(g_block, full_attr => "transform='translate($x, $y) "*full_attr_cut)
-
-    # open("C:/Users/Manuel/Sciebo/work/presentations/tumor_modelling/g_block.svg", "w") do io
-    #     write(io, g_block)
-    # end
-    svg = replace(svg, text_block => g_block)
+        g_block = replace(g_block, full_attr => "transform='translate($x, $y) "*full_attr_cut)
+        svg = replace(svg, text_block => g_block)
+    end
 end
 
-open("C:/Users/Manuel/Sciebo/work/presentations/tumor_modelling/volumetric_growth_conv.svg", "w") do io
-    write(io, svg)
-end
 
 
 
