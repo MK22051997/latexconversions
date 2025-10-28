@@ -2,7 +2,7 @@ include("textext.jl")
 
 preamble    = raw"C:/Users/Manuel/Sciebo/work/presentations/preamble.tex"
 engine      = "pdflatex"
-scale       = 0.1
+scale       = 0.08
 svg_file    = raw"C:/Users/Manuel/Sciebo/work/presentations/tumor_modelling/random.svg"
 
 snippets = [
@@ -12,21 +12,29 @@ snippets = [
 
 g_strings = ""
 
-for snippet in snippets
+for (ii,snippet) in enumerate(snippets)
     str=latex_to_svg_string(snippet, preamble;
                         engine, scale)
 
     m = match(r"<g[\s\S]*<\/g>", str)
     g_block = m === nothing ? error("No <g> found") : m.match
     
+    m = match(r"\btransform\s*=\s*(['\"])matrix\(\s*(?!-)[0-9.]+\s+[0-9.\-]+\s+[0-9.\-]+\s+(?!-)[0-9.]+\s+[0-9.\-]+\s+[0-9.\-]+\s*\)\1", g_block)             # first match
+    transform = m === nothing ? "no match" : m.match
+
     # TODOmk spacing here!
-    g_strings *= "\n"*g_block
+
+    margin_y = ii*20
+
+    g_strings *= "\n"*replace(g_block, transform  => transform[1:end-1]*" translate(0.0, $margin_y)")
 end
+
+
 
 svg_str = """
 <svg
-   width="26.963142mm"
-   height="25.122992mm"
+   width="100"
+   height="100mm"
    viewBox="0 0 26.963142 25.122992"
    version="1.1"
    id="svg1"
