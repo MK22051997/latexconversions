@@ -85,6 +85,7 @@ function convert_text_to_latex_svg(svg_file::AbstractString, preamble::AbstractS
         g_block = replace(g_block, full_attr => "transform='translate($x, $y) "*full_attr_cut)
         svg = replace(svg, text_block => g_block)
     end
+    return svg
 end
 
 
